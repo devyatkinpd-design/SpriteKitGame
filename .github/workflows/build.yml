@@ -1,0 +1,19 @@
+name: Build IPA
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -project JJGame/JJGame.xcodeproj -alltargets -configuration Release -sdk iphoneos SYMROOT="$PWD/out" CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=15.0 build
+      - name: Pack
+        run: |
+          mkdir Payload
+          cp -R out/Release-iphoneos/*.app Payload/
+          zip -r JJGame.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JJGame
+          path: JJGame.ipa
